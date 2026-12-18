@@ -4,6 +4,7 @@ import type { DespactStatus } from "@/lib/despact-status";
 export type DespactRow = {
   id: number;
   registrationNumber: string;
+  customerId: number;
   quotationNumber: string | null;
   poNumber: string | null;
   customerName: string;
@@ -47,6 +48,7 @@ export async function getDespacts(
   return rows.map((d) => ({
     id: d.id,
     registrationNumber: d.registrationNumber,
+    customerId: d.customerId,
     quotationNumber: d.quotationNumber,
     poNumber: d.poNumber,
     customerName: d.customer.name,
