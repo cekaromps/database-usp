@@ -10,6 +10,14 @@ export default async function AccountingLayout({
     return (
         <div className="flex flex-col min-h-screen bg-macos-secondary">
             <header className="bg-macos-secondary border-b border-gray-200 px-6 py-3 flex items-center gap-6 print:hidden">
+                <div >
+                    <Link
+                        href="/dashboard/finance"
+                        className="text-sm font-medium text-neutral-600 hover:text-black flex items-center gap-2"
+                    >
+                        ← Kembali ke Dashboard
+                    </Link>
+                </div>
                 <h2 className="font-semibold text-macos-primary border-r pr-6 border-gray-300">
                     Modul Akuntansi
                 </h2>

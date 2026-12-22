@@ -35,10 +35,10 @@ export default async function PrintInvoicePage({
       <div className="p-10 text-center text-macos-secondary">
         <p>Data Invoice / Quotation tidak ditemukan di sistem.</p>
         <Link
-          href="/dashboard"
+          href="/dashboard/invoice"
           className="text-macos-blue underline mt-4 inline-block"
         >
-          Kembali ke Dashboard
+          Kembali ke List
         </Link>
       </div>
     );
@@ -203,10 +203,10 @@ export default async function PrintInvoicePage({
       {/* ACTION BAR CENTRAL */}
       <div className="print-hidden-action max-w-[210mm] mx-auto mb-6 bg-white p-4 rounded-xl shadow border border-neutral-300 flex items-center justify-between">
         <Link
-          href="/dashboard"
+          href="/dashboard/invoice"
           className="text-sm font-medium text-neutral-600 hover:text-black flex items-center gap-2"
         >
-          ← Kembali ke Dashboard Central
+          ← Kembali ke Invoice
         </Link>
         <PrintButton />
       </div>
