@@ -250,27 +250,37 @@ export default function InvoiceForm() {
     return `${yy}${mm}`;
   };
 
+  // Ambil nomor quotation berikutnya untuk kode customer ini
+  const latestRequest = useRef(0);
+  const updateQuotationNumber = (code: string) => {
+    const request = ++latestRequest.current; // abaikan respons yang sudah basi
+    const companyCode = (code || "000").padStart(3, "0");
+    const period = getDatePrefix();
+    setQuotationNumber(`Q${companyCode}-${period}-001`);
+    if (companyCode === "000") return;
+
+    fetch(
+      `/api/next-subitem?code=${encodeURIComponent(companyCode)}&period=${period}&t=${Date.now()}`,
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (request !== latestRequest.current) return;
+        setQuotationNumber(`Q${companyCode}-${period}-${data.sequence}`);
+      })
+      .catch((err) => {
+        console.error("Failed to get quotation number:", err);
+      });
+  };
+
   // 🌟 Logika inti pemilihan customer (dipakai baik saat klik saran
   // autocomplete maupun langsung setelah berhasil membuat customer baru).
   const applyCustomerSelection = (name: string, code: string) => {
     setCustomerName(name);
     setShowSuggestions(false);
-
-    const companyCode = (code || "000").padStart(3, "0");
-
-    fetch(
-      `/api/next-subitem?customer=${encodeURIComponent(name)}&t=${Date.now()}`,
-    )
-      .then((res) => res.json())
-      .then((data) => {
-        const dynamicSubItem = data.sequence || "001";
-        setQuotationNumber(
-          `Q${companyCode}-${getDatePrefix()}-${dynamicSubItem}`,
-        );
-      })
-      .catch(() => {
-        setQuotationNumber(`Q${companyCode}-${getDatePrefix()}-001`);
-      });
+    updateQuotationNumber(code);
   };
 
   const handleInputChange = (value: string) => {
@@ -289,8 +299,7 @@ export default function InvoiceForm() {
     }
 
     const matched = customers.find((c) => c.name.toUpperCase() === cleanInput);
-    const companyCode = (matched?.code ?? "000").padStart(3, "0");
-    setQuotationNumber(`Q${companyCode}-${getDatePrefix()}-001`);
+    updateQuotationNumber(matched?.code ?? "000");
   };
 
   const handleSelectSuggestion = (name: string) => {
