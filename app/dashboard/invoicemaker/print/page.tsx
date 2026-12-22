@@ -228,7 +228,7 @@ export default async function PrintInvoicePage({
                 Indonesia
               </p>
               <p className="text-[9px] text-neutral-500 font-medium mt-0.5">
-                Email : utamapasogitsejahtera@gmail.com &nbsp;|&nbsp; Tel :
+                Email : sales@utamapasogits.com &nbsp;|&nbsp; Tel :
                 (0778) 749 5365
               </p>
             </div>
