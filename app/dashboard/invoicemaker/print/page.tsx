@@ -64,6 +64,15 @@ export default async function PrintInvoicePage({
     }).format(amount);
   };
 
+  const FIRST_PAGE_ITEMS = 7;
+  const itemPages =
+    invoiceItems.length > FIRST_PAGE_ITEMS
+      ? [
+          invoiceItems.slice(0, FIRST_PAGE_ITEMS),
+          invoiceItems.slice(FIRST_PAGE_ITEMS),
+        ]
+      : [invoiceItems];
+
   return (
     <div className="min-h-screen bg-neutral-200 py-8 px-4 font-sans antialiased print:bg-white print:p-0 print:min-h-0">
       <style
@@ -87,12 +96,12 @@ export default async function PrintInvoicePage({
         @media print {
           @page {
             size: A4;
-            margin: 0;
+            margin: 15mm 0;
           }
 
           html, body {
             width: 210mm !important;
-            height: 297mm !important;
+            height: auto !important;
             background-color: #ffffff !important;
             color: #000000 !important;
             margin: 0 !important;
@@ -107,8 +116,8 @@ export default async function PrintInvoicePage({
 
           .a4-container {
             width: 210mm !important;
-            min-height: 297mm !important;
-            padding: 20mm 15mm !important;
+            min-height: 0 !important;
+            padding: 0 15mm !important;
             border: none !important;
             box-shadow: none !important;
             margin: 0 !important;
@@ -129,6 +138,11 @@ export default async function PrintInvoicePage({
             page-break-inside: avoid !important;
             break-inside: avoid !important;
           }
+        }
+
+        .next-page {
+          break-before: page;
+          page-break-before: always;
         }
 
         /* 🎯 KONTROL UKURAN STRUKTUR METADATA (DIKECILKAN SEPERTI PERINTAH) */
@@ -168,16 +182,16 @@ export default async function PrintInvoicePage({
         .main-goods-table {
           width: 100%;
           border-collapse: collapse;
-          font-size: 13.5px;
+          font-size: 11px;
         }
         .main-goods-table th {
-          font-size: 12px;
+          font-size: 10px;
           text-transform: uppercase;
           letter-spacing: 0.5px;
-          padding: 10px 10px;
+          padding: 6px 8px;
         }
         .main-goods-table tbody tr.item-row td {
-          padding: 14px 10px !important;
+          padding: 5px 8px !important;
           vertical-align: middle;
         }
       `,
@@ -316,7 +330,7 @@ export default async function PrintInvoicePage({
                     .replace(/ /g, "-");
                 })()}
               </td>
-              <td>PAGE : 1 / 1</td>
+              <td>PAGE : {itemPages.length > 1 ? "1" : "1 / 1"}</td>
             </tr>
           </tbody>
         </table>
@@ -327,121 +341,131 @@ export default async function PrintInvoicePage({
         </p>
 
         {/* 🌟 MASTER TABEL DATA BARANG (BESAR DAN TEGAS) */}
-        <div className="border border-black overflow-hidden mb-4">
-          <table className="main-goods-table">
-            <thead>
-              <tr className="border-b border-black font-bold text-center bg-neutral-50 text-[11px]">
-                <th className="p-2 border-r border-black w-10">No</th>
-                <th className="p-2 border-r border-black w-16">Qty</th>
-                <th className="p-2 border-r border-black text-left">
-                  Description of Goods
-                </th>
-                <th className="p-2 border-r border-black w-16">Part No</th>
-                <th className="p-3 border-r border-black w-36 text-right">
-                  Unit Price IDR
-                </th>
-                <th className="p-3 text-right w-40">Total Amount IDR</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-300">
-              {invoiceItems.map((item, index) => (
-                <tr key={item.id} className="item-row">
-                  <td className="border-r border-neutral-300 text-center text-neutral-500 font-medium">
-                    {index + 1}
-                  </td>
-                  <td className="border-r border-neutral-300 text-center font-bold text-neutral-900">
-                    {item.qty} {(item.unit ?? "pcs").toUpperCase()}
-                  </td>
+        {itemPages.map((pageItems, pageIndex) => (
+          <div
+            key={pageIndex}
+            className={`border border-black mb-4 ${pageIndex > 0 ? "next-page" : ""}`}
+          >
+            <table className="main-goods-table">
+              <thead>
+                <tr className="border-b border-black font-bold text-center bg-neutral-50 text-[11px]">
+                  <th className="p-2 border-r border-black w-10">No</th>
+                  <th className="p-2 border-r border-black w-16">Qty</th>
+                  <th className="p-2 border-r border-black text-left">
+                    Description of Goods
+                  </th>
+                  <th className="p-2 border-r border-black w-16">Part No</th>
+                  <th className="p-3 border-r border-black w-36 text-right">
+                    Unit Price IDR
+                  </th>
+                  <th className="p-3 text-right w-40">Total Amount IDR</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-300">
+                {pageItems.map((item, index) => (
+                  <tr key={item.id} className="item-row">
+                    <td className="border-r border-neutral-300 text-center text-neutral-500 font-medium">
+                      {pageIndex * FIRST_PAGE_ITEMS + index + 1}
+                    </td>
+                    <td className="border-r border-neutral-300 text-center font-bold text-neutral-900">
+                      {item.qty} {(item.unit ?? "pcs").toUpperCase()}
+                    </td>
 
-                  <td className="border-r border-neutral-300 text-neutral-900 font-semibold">
-                    <div className="whitespace-pre-wrap text-md break-words">
-                      {item.description}
-                    </div>
-                    {(() => {
-                      const mats =
-                        item.materials && item.materials.length > 0
-                          ? item.materials
-                          : item.material && item.material !== "-"
-                            ? [item.material]
-                            : [];
-                      return mats.length > 0 ? (
-                        <div className="text-[10px] text-neutral-500 font-mono font-medium mt-1 bg-neutral-50 px-1.5 py-0.5 rounded border border-neutral-200 inline-block">
-                          Material: {mats.join(" | ")}
-                        </div>
-                      ) : null;
-                    })()}
-                    {item.processes && item.processes !== "-" && (
-                      <div className="text-[10px] text-neutral-500 font-mono font-medium mt-1 bg-neutral-50 px-1.5 py-0.5 rounded border border-neutral-200 inline-block">
-                        Process: {item.processes}
+                    <td className="border-r border-neutral-300 text-neutral-900 font-semibold">
+                      <div className="whitespace-pre-wrap break-words">
+                        {item.description}
                       </div>
+                      {(() => {
+                        const mats =
+                          item.materials && item.materials.length > 0
+                            ? item.materials
+                            : item.material && item.material !== "-"
+                              ? [item.material]
+                              : [];
+                        return mats.length > 0 ? (
+                          <div className="text-[9px] text-neutral-500 font-mono font-medium mt-0.5 mr-1 bg-neutral-50 px-1 py-0 rounded border border-neutral-200 inline-block">
+                            Material: {mats.join(" | ")}
+                          </div>
+                        ) : null;
+                      })()}
+                      {item.processes && item.processes !== "-" && (
+                        <div className="text-[9px] text-neutral-500 font-mono font-medium mt-0.5 mr-1 bg-neutral-50 px-1 py-0 rounded border border-neutral-200 inline-block">
+                          Process: {item.processes}
+                        </div>
+                      )}
+                    </td>
+
+                    <td className="border-r border-neutral-300 text-center font-mono text-neutral-400">
+                      -
+                    </td>
+                    <td className="border-r border-neutral-300 text-right font-mono text-neutral-800">
+                      {formatIDR(item.amountIdr)}
+                    </td>
+                    <td className="text-right font-mono font-bold text-neutral-950">
+                      {formatIDR(item.amountIdr * item.qty)}
+                    </td>
+                  </tr>
+                ))}
+
+                {/* TOTALS: only under the last table */}
+                {pageIndex === itemPages.length - 1 && (
+                  <>
+                    {/* SUBTOTAL ROW */}
+                    <tr className="border-t border-neutral-300 text-[11px]">
+                      <td
+                        colSpan={4}
+                        className="p-2 text-right text-neutral-500 border-r border-black"
+                      >
+                        Subtotal :
+                      </td>
+                      <td
+                        colSpan={2}
+                        className="p-2 text-right font-mono text-neutral-600"
+                      >
+                        IDR &nbsp;&nbsp;{formatIDR(totalAmount)}
+                      </td>
+                    </tr>
+
+                    {/* DISCOUNT ROW — only show if discount > 0 */}
+                    {discount > 0 && (
+                      <tr className="text-[11px]">
+                        <td
+                          colSpan={4}
+                          className="p-2 text-right text-red-600 border-r border-black"
+                        >
+                          Discount ({discount}%) :
+                        </td>
+                        <td
+                          colSpan={2}
+                          className="p-2 text-right font-mono text-red-600"
+                        >
+                          - IDR &nbsp;&nbsp;
+                          {formatIDR(discountAmount)}
+                        </td>
+                      </tr>
                     )}
-                  </td>
 
-                  <td className="border-r border-neutral-300 text-center font-mono text-neutral-400">
-                    -
-                  </td>
-                  <td className="border-r border-neutral-300 text-right font-mono text-neutral-800">
-                    {formatIDR(item.amountIdr)}
-                  </td>
-                  <td className="text-right font-mono font-bold text-neutral-950">
-                    {formatIDR(item.amountIdr * item.qty)}
-                  </td>
-                </tr>
-              ))}
-
-              {/* SUBTOTAL ROW */}
-              <tr className="border-t border-neutral-300 text-[11px]">
-                <td
-                  colSpan={4}
-                  className="p-2 text-right text-neutral-500 border-r border-black"
-                >
-                  Subtotal :
-                </td>
-                <td
-                  colSpan={2}
-                  className="p-2 text-right font-mono text-neutral-600"
-                >
-                  IDR &nbsp;&nbsp;{formatIDR(totalAmount)}
-                </td>
-              </tr>
-
-              {/* DISCOUNT ROW — only show if discount > 0 */}
-              {discount > 0 && (
-                <tr className="text-[11px]">
-                  <td
-                    colSpan={4}
-                    className="p-2 text-right text-red-600 border-r border-black"
-                  >
-                    Discount ({discount}%) :
-                  </td>
-                  <td
-                    colSpan={2}
-                    className="p-2 text-right font-mono text-red-600"
-                  >
-                    - IDR &nbsp;&nbsp;
-                    {formatIDR(discountAmount)}
-                  </td>
-                </tr>
-              )}
-
-              {/* GRAND TOTAL ROW */}
-              <tr className="border-t-2 border-black font-black bg-neutral-50 text-[12px]">
-                <td
-                  colSpan={4}
-                  className="p-3 text-right uppercase tracking-wider border-r border-black"
-                >
-                  Grand Total :
-                </td>
-                <td
-                  colSpan={2}
-                  className="p-3 text-right text-neutral-950 font-mono font-black text-md"
-                >
-                  IDR &nbsp;&nbsp;{formatIDR(grandTotal)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                    {/* GRAND TOTAL ROW */}
+                    <tr className="border-t-2 border-black font-black bg-neutral-50 text-[12px]">
+                      <td
+                        colSpan={4}
+                        className="p-3 text-right uppercase tracking-wider border-r border-black"
+                      >
+                        Grand Total :
+                      </td>
+                      <td
+                        colSpan={2}
+                        className="p-3 text-right text-neutral-950 font-mono font-black text-md"
+                      >
+                        IDR &nbsp;&nbsp;{formatIDR(grandTotal)}
+                      </td>
+                    </tr>
+                  </>
+                )}
+              </tbody>
+            </table>
+          </div>
+        ))}
 
         {/* REMARKS REMARKS */}
         <div className="border border-black p-3 rounded-md text-[11px] font-bold text-neutral-900 mb-5 bg-neutral-50/50">
