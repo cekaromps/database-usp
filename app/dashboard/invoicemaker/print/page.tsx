@@ -96,7 +96,7 @@ export default async function PrintInvoicePage({
         @media print {
           @page {
             size: A4;
-            margin: 15mm 0;
+            margin: 0;
           }
 
           html, body {
@@ -117,7 +117,9 @@ export default async function PrintInvoicePage({
           .a4-container {
             width: 210mm !important;
             min-height: 0 !important;
-            padding: 0 15mm !important;
+            padding: 15mm !important;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
             border: none !important;
             box-shadow: none !important;
             margin: 0 !important;
