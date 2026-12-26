@@ -44,6 +44,8 @@ next-env.d.ts
 
 /lib/generated/prisma
 
+*.dump
+
 /public/uploads
 
 certificates
